@@ -20,11 +20,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
- * Facade that registers channels by notification type and dispatches sends.
+ * Concrete facade that registers channels by notification type and dispatches sends.
  * <p>
- * Client API is always {@code service.send(notification)} regardless of channel.
+ * Prefer depending on {@link NotificationSender} at call sites. Construction stays
+ * on this class via {@link #builder()}.
+ * Client API is always {@code sender.send(notification)} regardless of channel.
  */
-public final class NotificationService implements AutoCloseable {
+public final class NotificationService implements NotificationSender {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
     private static final int DEFAULT_POOL_SIZE = 4;
@@ -56,6 +58,7 @@ public final class NotificationService implements AutoCloseable {
      * Returns {@link NotificationResult.Failure} with {@link ErrorCode#CHANNEL_NOT_CONFIGURED}
      * when no channel is registered — does not throw.
      */
+    @Override
     public NotificationResult send(Notification notification) {
         Objects.requireNonNull(notification, "notification");
 
@@ -92,6 +95,7 @@ public final class NotificationService implements AutoCloseable {
     /**
      * Asynchronous send using the service executor.
      */
+    @Override
     public CompletableFuture<NotificationResult> sendAsync(Notification notification) {
         return CompletableFuture.supplyAsync(() -> send(notification), executor);
     }
@@ -99,6 +103,7 @@ public final class NotificationService implements AutoCloseable {
     /**
      * Sends all notifications asynchronously and completes with every result (order preserved).
      */
+    @Override
     public CompletableFuture<List<NotificationResult>> sendBatch(List<? extends Notification> notifications) {
         Objects.requireNonNull(notifications, "notifications");
         List<CompletableFuture<NotificationResult>> futures = notifications.stream()
@@ -111,6 +116,7 @@ public final class NotificationService implements AutoCloseable {
     /**
      * Shuts down the internal executor when this service owns it.
      */
+    @Override
     public void shutdown() {
         if (ownsExecutor) {
             executor.shutdown();
@@ -216,14 +222,17 @@ public final class NotificationService implements AutoCloseable {
         }
 
         /**
-         * Optional external executor. When set, {@link NotificationService#shutdown()} will not close it.
+         * Optional external executor. When set, {@link NotificationSender#shutdown()} will not close it.
          */
         public Builder executor(ExecutorService executor) {
             this.executor = Objects.requireNonNull(executor, "executor");
             return this;
         }
 
-        public NotificationService build() {
+        /**
+         * Builds the sender. Returned as {@link NotificationSender} so clients depend on the abstraction.
+         */
+        public NotificationSender build() {
             return new NotificationService(this);
         }
     }

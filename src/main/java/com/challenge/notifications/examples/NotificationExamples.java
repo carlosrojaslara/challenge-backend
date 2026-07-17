@@ -8,6 +8,7 @@ import com.challenge.notifications.channel.push.PushChannels;
 import com.challenge.notifications.channel.sms.SmsChannels;
 import com.challenge.notifications.channel.sms.TwilioConfig;
 import com.challenge.notifications.core.NotificationResult;
+import com.challenge.notifications.core.NotificationSender;
 import com.challenge.notifications.core.NotificationService;
 import com.challenge.notifications.event.NotificationEvent;
 import com.challenge.notifications.model.EmailNotification;
@@ -48,7 +49,7 @@ public final class NotificationExamples {
     }
 
     private static void demoThreeChannels() {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder()
                         .apiKey("SG.demo-key")
                         .build()))
@@ -96,13 +97,13 @@ public final class NotificationExamples {
                 .body("Same message, different provider")
                 .build();
 
-        try (NotificationService sendGridService = NotificationService.builder()
+        try (NotificationSender sendGridService = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .build()) {
             log.info("SendGrid: {}", sendGridService.send(notification));
         }
 
-        try (NotificationService mailgunService = NotificationService.builder()
+        try (NotificationSender mailgunService = NotificationService.builder()
                 .channel(EmailChannels.mailgun(MailgunConfig.builder()
                         .apiKey("key-mailgun")
                         .domain("mg.example.com")
@@ -135,7 +136,7 @@ public final class NotificationExamples {
             }
         };
 
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(RetryingChannel.wrap(flaky, RetryPolicy.builder()
                         .maxAttempts(3)
                         .initialDelay(Duration.ofMillis(50))
@@ -154,7 +155,7 @@ public final class NotificationExamples {
     }
 
     private static void demoAsyncBatch() throws Exception {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.batch").build()))
                 .channel(SmsChannels.twilio(TwilioConfig.builder()
                         .accountSid("ACbatch")

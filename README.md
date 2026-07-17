@@ -32,7 +32,7 @@ Requisitos: **Java 21+**. Build local:
 ## Quick start
 
 ```java
-NotificationService service = NotificationService.builder()
+NotificationSender sender = NotificationService.builder()
     .channel(EmailChannels.sendGrid(
         SendGridConfig.builder().apiKey(System.getenv("SENDGRID_API_KEY")).build()))
     .channel(SmsChannels.twilio(
@@ -49,7 +49,7 @@ NotificationService service = NotificationService.builder()
     .listener(event -> System.out.println(event))
     .build();
 
-NotificationResult result = service.send(
+NotificationResult result = sender.send(
     EmailNotification.builder()
         .to("user@example.com")
         .from("noreply@example.com")
@@ -58,7 +58,7 @@ NotificationResult result = service.send(
         .build()
 );
 
-service.shutdown();
+sender.shutdown();
 ```
 
 Cambiar de proveedor de email es **una línea**:
@@ -93,7 +93,8 @@ Los builders validan campos obligatorios y lanzan `InvalidConfigurationException
 | `Notification` | Interfaz abierta de mensaje |
 | `EmailNotification` / `SmsNotification` / `PushNotification` | Tipos inmutables por canal |
 | `NotificationChannel<T>` | Strategy de envío |
-| `NotificationService` | Fachada: registro por tipo + `send` / `sendAsync` / `sendBatch` |
+| `NotificationSender` | Abstracción de la API de envío (DIP) |
+| `NotificationService` | Implementación concreta + builder |
 | `NotificationResult` | Sealed: `Success` \| `Failure` |
 | `RetryingChannel` / `RetryPolicy` | Decorator de reintentos |
 | `NotificationEvent` | Sealed: `Sent` \| `Failed` \| `Retrying` |
@@ -124,14 +125,14 @@ RetryPolicy policy = RetryPolicy.builder()
     .multiplier(2.0)
     .build();
 
-NotificationService service = NotificationService.builder()
+NotificationSender sender = NotificationService.builder()
     .channel(RetryingChannel.wrap(EmailChannels.sendGrid(config), policy))
     .poolSize(4)
     .build();
 
-CompletableFuture<NotificationResult> future = service.sendAsync(notification);
-CompletableFuture<List<NotificationResult>> batch = service.sendBatch(list);
-service.shutdown();
+CompletableFuture<NotificationResult> future = sender.sendAsync(notification);
+CompletableFuture<List<NotificationResult>> batch = sender.sendBatch(list);
+sender.shutdown();
 ```
 
 Los decoradores envuelven canales; quien no los usa no paga el costo.
@@ -159,13 +160,14 @@ Sin listeners → costo cero.
 3. **`NotificationResult` sí sealed** — el cliente necesita matching exhaustivo del desenlace.
 4. **Híbrido excepciones + Result** — excepciones solo para API misuse; Result para fallos de entrega esperables.
 5. **Strategy en dos niveles** — `NotificationChannel` + factories por proveedor; cambiar proveedor = una línea.
-6. **Frontera librería / aplicación** — la librería garantiza el *intento* de envío y reporta desenlace (Result + eventos + ids). **No** incluye colas durables, persistencia ni reintentos entre reinicios: eso es responsabilidad de la app cliente. Las colas en memoria del `ExecutorService` (async) sí son parte de la librería.
+6. **DIP en la fachada** — el cliente depende de `NotificationSender`; `NotificationService` es la implementación + builder.
+7. **Frontera librería / aplicación** — la librería garantiza el *intento* de envío y reporta desenlace (Result + eventos + ids). **No** incluye colas durables, persistencia ni reintentos entre reinicios: eso es responsabilidad de la app cliente. Las colas en memoria del `ExecutorService` (async) sí son parte de la librería.
 
 ## Cómo extender (nuevo canal)
 
 1. Crear un tipo que implemente `Notification` (con builder + id UUID).
 2. Implementar `NotificationChannel<TuTipo>` (`notificationType()` + `send`).
-3. Registrar: `NotificationService.builder().channel(new TuCanal(config)).build()`.
+3. Registrar: `NotificationSender sender = NotificationService.builder().channel(new TuCanal(config)).build()`.
 4. (Opcional) Factory estática y decorator `RetryingChannel.wrap(...)`.
 
 Ver el test `CustomChannelExtensibilityTest` (`FakeSlackNotification`) como prueba viva del Open/Closed.

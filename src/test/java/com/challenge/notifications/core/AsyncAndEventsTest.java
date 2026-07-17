@@ -17,7 +17,7 @@ class AsyncAndEventsTest {
 
     @Test
     void sendAsyncCompletesFuture() throws Exception {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .build()) {
 
@@ -35,7 +35,7 @@ class AsyncAndEventsTest {
 
     @Test
     void sendBatchReturnsAllResults() throws Exception {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .poolSize(2)
                 .build()) {
@@ -54,7 +54,7 @@ class AsyncAndEventsTest {
     @Test
     void listenerReceivesSentOnSuccess() {
         List<NotificationEvent> events = new ArrayList<>();
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .listener(events::add)
                 .build()) {
@@ -82,7 +82,7 @@ class AsyncAndEventsTest {
             }
         };
 
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(failing)
                 .listener(events::add)
                 .build()) {
@@ -98,7 +98,7 @@ class AsyncAndEventsTest {
     @Test
     void throwingListenerDoesNotBreakSend() {
         AtomicBoolean secondListenerCalled = new AtomicBoolean(false);
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .listener(event -> {
                     throw new IllegalStateException("listener boom");

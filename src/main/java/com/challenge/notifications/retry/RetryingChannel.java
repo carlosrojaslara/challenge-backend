@@ -50,7 +50,7 @@ public final class RetryingChannel<T extends Notification> implements Notificati
     }
 
     /**
-     * Returns a copy wired to the given event publisher (used by {@code NotificationService}).
+     * Returns a copy wired to the given event publisher (used by {@code NotificationService} / {@link com.challenge.notifications.core.NotificationSender}).
      */
     public RetryingChannel<T> withEventPublisher(Consumer<NotificationEvent> publisher) {
         return new RetryingChannel<>(delegate, policy, publisher, sleeper);

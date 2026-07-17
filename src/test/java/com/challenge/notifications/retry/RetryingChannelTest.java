@@ -3,6 +3,7 @@ package com.challenge.notifications.retry;
 import com.challenge.notifications.core.ErrorCode;
 import com.challenge.notifications.core.NotificationChannel;
 import com.challenge.notifications.core.NotificationResult;
+import com.challenge.notifications.core.NotificationSender;
 import com.challenge.notifications.core.NotificationService;
 import com.challenge.notifications.event.NotificationEvent;
 import com.challenge.notifications.model.EmailNotification;
@@ -39,7 +40,7 @@ class RetryingChannelTest {
         };
 
         List<NotificationEvent> events = new ArrayList<>();
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(RetryingChannel.wrap(flaky, RetryPolicy.builder()
                         .maxAttempts(3)
                         .initialDelay(Duration.ofMillis(1))

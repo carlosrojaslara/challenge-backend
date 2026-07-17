@@ -13,7 +13,7 @@ class NotificationServiceTest {
 
     @Test
     void dispatchesToRegisteredEmailChannel() {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .build()) {
 
@@ -31,7 +31,7 @@ class NotificationServiceTest {
 
     @Test
     void returnsChannelNotConfiguredWhenTypeMissing() {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .build()) {
 
@@ -55,10 +55,10 @@ class NotificationServiceTest {
                 .body("body")
                 .build();
 
-        try (NotificationService sendGrid = NotificationService.builder()
+        try (NotificationSender sendGrid = NotificationService.builder()
                 .channel(EmailChannels.sendGrid(SendGridConfig.builder().apiKey("SG.key").build()))
                 .build();
-             NotificationService mailgun = NotificationService.builder()
+             NotificationSender mailgun = NotificationService.builder()
                      .channel(EmailChannels.mailgun(MailgunConfig.builder()
                              .apiKey("mg-key")
                              .domain("mg.example.com")

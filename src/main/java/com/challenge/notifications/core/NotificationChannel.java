@@ -11,7 +11,7 @@ package com.challenge.notifications.core;
 public interface NotificationChannel<T extends Notification> {
 
     /**
-     * Runtime type key used by {@link NotificationService} for dispatch.
+     * Runtime type key used by {@link NotificationSender} for dispatch.
      */
     Class<T> notificationType();
 

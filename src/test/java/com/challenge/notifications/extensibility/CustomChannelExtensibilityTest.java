@@ -3,6 +3,7 @@ package com.challenge.notifications.extensibility;
 import com.challenge.notifications.core.Notification;
 import com.challenge.notifications.core.NotificationChannel;
 import com.challenge.notifications.core.NotificationResult;
+import com.challenge.notifications.core.NotificationSender;
 import com.challenge.notifications.core.NotificationService;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,7 @@ class CustomChannelExtensibilityTest {
 
     @Test
     void customSlackTypeWorksWhenRegistered() {
-        try (NotificationService service = NotificationService.builder()
+        try (NotificationSender service = NotificationService.builder()
                 .channel(new FakeSlackChannel())
                 .build()) {
 
