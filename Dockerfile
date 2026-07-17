@@ -18,4 +18,4 @@ COPY --from=build /workspace /workspace
 
 RUN chmod +x mvnw
 
-CMD ["./mvnw", "-q", "exec:java", "-Dexec.mainClass=com.challenge.notifications.examples.NotificationExamples"]
+CMD ["./mvnw", "exec:java", "-Dexec.mainClass=com.challenge.notifications.examples.NotificationExamples"]
